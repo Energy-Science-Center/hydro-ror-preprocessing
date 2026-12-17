@@ -12,7 +12,7 @@ This repository provides tools to:
 - **Aggregate small plants** (< 5 MW) at the bus level for computational efficiency
 - **Support multi-year scenarios** with flexible year remapping for climate projections
 
-For the companion reservoir inflow (storage) preprocessing pipeline, see [hydro-storage-preprocessing](https://github.com/elen4e/hydro-storage-preprocessing).
+For the companion reservoir inflow (storage) preprocessing pipeline, see [hydro-storage-preprocessing](https://github.com/Energy-Science-Center/hydro-storage-preprocessing).
 
 ## Key Features
 
@@ -60,7 +60,7 @@ Required packages:
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/elen4e/hydro-ror-preprocessing.git
+   git clone https://github.com/Energy-Science-Center/hydro-ror-preprocessing.git
    cd hydro-ror-preprocessing
    ```
 
@@ -226,7 +226,7 @@ python scale_ror_profiles_to_bfe.py <in_dir> <out_dir> 2025 <bfe_ogd35.csv> [<ot
 
 Nexus-e can represent Swiss hydropower in two ways. The `gens` sheet marks each unit with `HydroDetailCH` (used in the detailed representation) and `HydroAggCH` (used in the aggregated one):
 
-- **Detailed cascade:** reservoirs and the plants between them are modelled as cascades. Units are linked to the reservoirs they draw from and release into (`idRes_up`, `idRes_low`), and the reservoirs get inflow time series from [hydro-storage-preprocessing](https://github.com/elen4e/hydro-storage-preprocessing). The run-of-river plants that sit inside these cascades are part of the cascade model.
+- **Detailed cascade:** reservoirs and the plants between them are modelled as cascades. Units are linked to the reservoirs they draw from and release into (`idRes_up`, `idRes_low`), and the reservoirs get inflow time series from [hydro-storage-preprocessing](https://github.com/Energy-Science-Center/hydro-storage-preprocessing). The run-of-river plants that sit inside these cascades are part of the cascade model.
 - **Aggregated:** hydropower without the cascade structure.
 
 For this repository the choice only changes how the 17 run-of-river plants inside the cascades are treated. All other RoR plants get standalone profiles in both modes:
@@ -438,7 +438,7 @@ Contact the repository maintainer for information on obtaining the excluded data
 
 ## Related Repositories
 
-- [hydro-storage-preprocessing](https://github.com/elen4e/hydro-storage-preprocessing) — Reservoir inflow time series preprocessing for hydropower storage plants (NetCDF → Nexus-e)
+- [hydro-storage-preprocessing](https://github.com/Energy-Science-Center/hydro-storage-preprocessing) — Reservoir inflow time series preprocessing for hydropower storage plants (NetCDF → Nexus-e)
 
 ## Citation
 
