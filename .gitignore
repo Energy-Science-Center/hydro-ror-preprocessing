@@ -1,0 +1,60 @@
+# ===== User-specific configuration =====
+paths.json
+
+# ===== Large data files =====
+# Nexus-e database files (exclude, but keep WASTA statistics)
+Nexuse_DB-Input*.xlsx
+Nexuse_DB-Input*.xls
+
+# NetCDF files (hydropower generation data)
+*.nc
+
+# ===== Output files =====
+# Generated CSV outputs
+*_new_gens.csv
+*_multi.csv
+*_RoRonly.csv
+comparison_results/
+
+# Pipeline outputs contain Nexus-e generator and node data: never commit
+data/nexuse/
+data/hydropower/hydropower_generation/
+zero_inflow_check*.csv
+*.zip
+
+# Validation logs
+validation_logs/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ===== Jupyter Notebooks =====
+.ipynb_checkpoints/
+*.ipynb
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Misc =====
+*.log
+*.tmp
+
+# Local scenario table (climate-year mappings): never commit
+scenarios.json

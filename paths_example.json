@@ -1,0 +1,5 @@
+{
+  "path_data": "/path/to/hydro-data/validation_hydrodata/ror/data",
+  "path_data_nexuse": "/path/to/hydro-data/validation_hydrodata/ror/data/nexuse",
+  "nexuse_db_filename": "Nexuse_DB-Input.xlsx"
+}
