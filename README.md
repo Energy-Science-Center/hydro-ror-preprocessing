@@ -421,6 +421,14 @@ If you use this code in your research, please cite:
 Recent climate impacts on run-of-river hydropower and electricity systems planning in Switzerland
 ```
 
+and the hydropower–catchment dataset the input data are based on:
+
+```
+Haddad, Y. Y., Raycheva, E., Savelsberg, J., Sieber, P., Gudmundsson, L., and Seneviratne, S. I.:
+HP-CatCH: linking hydropower infrastructure to their hydrological catchments in Switzerland,
+Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-448, in review, 2026.
+```
+
 ## Contact
 
 Yasser Haddad / Elena Raycheva @ ETHZ
