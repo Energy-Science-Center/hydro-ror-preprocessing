@@ -12,6 +12,8 @@ This repository provides tools to:
 - **Aggregate small plants** (< 5 MW) at the bus level for computational efficiency
 - **Support multi-year scenarios** with flexible year remapping for climate projections
 
+For the companion reservoir inflow (storage) preprocessing pipeline, see [hydro-storage-preprocessing](https://github.com/elen4e/hydro-storage-preprocessing).
+
 ## Key Features
 
 ### Data Integration
@@ -412,6 +414,10 @@ The following data files are **not included** in this repository due to size or 
 - `wasta_2023_updated.xlsx` — WASTA Swiss hydropower statistics
 
 Contact the repository maintainer for information on obtaining the excluded datasets.
+
+## Related Repositories
+
+- [hydro-storage-preprocessing](https://github.com/elen4e/hydro-storage-preprocessing) — Reservoir inflow time series preprocessing for hydropower storage plants (NetCDF → Nexus-e)
 
 ## Citation
 
