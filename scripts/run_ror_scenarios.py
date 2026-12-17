@@ -34,10 +34,12 @@ SCENARIOS_FILE = REPO_ROOT / "scenarios.json"
 
 
 def load_scenarios(path: Path = SCENARIOS_FILE) -> dict:
-    """Read {scenario: {nc_file, year_remapping, [db_unit_suffix]}} from scenarios.json.
+    """Read {scenario: {nc_file, year_remapping, [cascade_mode], [db_unit_suffix]}} from scenarios.json.
 
     year_remapping maps a climate year in the NetCDF to a Nexus-e target year.
     JSON keys are strings, so they are converted to int here.
+    cascade_mode (default true): detailed hydro cascade (true) or aggregated hydro (false),
+    see the README section "Detailed Cascade vs Aggregated Hydro".
     """
     if not path.exists():
         sys.exit(f"{path} not found: copy scenarios_example.json to scenarios.json and fill it in.")
@@ -47,10 +49,9 @@ def load_scenarios(path: Path = SCENARIOS_FILE) -> dict:
             s["year_remapping"] = {int(k): int(v) for k, v in s["year_remapping"].items()}
         except (KeyError, ValueError):
             sys.exit(f"Scenario '{name}' in {path}: year_remapping must map climate years to target years.")
+        if not isinstance(s.setdefault("cascade_mode", True), bool):
+            sys.exit(f"Scenario '{name}' in {path}: cascade_mode must be true or false.")
     return raw
-
-# Same choice as the interactive prompt in match_wasta_nexuse.py
-USE_DETAILED_HYDROCASCADE = True
 
 # Same plant lists as in match_wasta_nexuse.py
 CASCADE_NO_DAM = [300900, 601000, 300500, 300700, 600800]
@@ -106,7 +107,8 @@ def banner(text: str) -> None:
     print("=" * 70)
 
 
-def run_scenario(scenario: str, nc_file: str, year_remapping: dict, db_unit_suffix: str = None) -> None:
+def run_scenario(scenario: str, nc_file: str, year_remapping: dict, cascade_mode: bool = True,
+                 db_unit_suffix: str = None) -> None:
     paths = json.load(open(PATHS_FILE))
     if "nexuse_db_filename" not in paths:
         sys.exit(f"Set 'nexuse_db_filename' (Nexus-e database file in <path_data_nexuse>/database) in {PATHS_FILE}")
@@ -122,10 +124,10 @@ def run_scenario(scenario: str, nc_file: str, year_remapping: dict, db_unit_suff
     print(f"  NetCDF:         {nc_file}")
     print(f"  Nexus-e DB:     {nexuse_db_filename}")
     print(f"  Year remapping: {year_remapping}")
-    print(f"  Cascade mode:   {USE_DETAILED_HYDROCASCADE}")
+    print(f"  Hydro mode:     {'detailed cascade' if cascade_mode else 'aggregated'}")
     print(f"  Outputs:        {deliver_dir}\n                  {full_dir}")
 
-    if USE_DETAILED_HYDROCASCADE:
+    if cascade_mode:
         plants_to_exclude = CASCADE_NO_DAM + CASCADE_WITH_DAM
         cascade_ror_candidates = []
     else:
@@ -162,7 +164,7 @@ def run_scenario(scenario: str, nc_file: str, year_remapping: dict, db_unit_suff
     df_gens_updated = match.update_gens_profile_number(
         df_gens_ror_new,
         df_profiles_updated,
-        plants_to_preserve_wasta_nums=plants_to_exclude if USE_DETAILED_HYDROCASCADE else [],
+        plants_to_preserve_wasta_nums=plants_to_exclude if cascade_mode else [],
     )
 
     banner("Step 4: Calculating and saving filled profiles...")
@@ -198,7 +200,7 @@ def run_scenario(scenario: str, nc_file: str, year_remapping: dict, db_unit_suff
     new_ids = df_gens_ror_new["Gen_ID"].tolist()
     df_rors_new = df_rors_all[df_rors_all["Gen_ID"].isin(new_ids)].copy()
     df_rors_preserved = df_rors_all[~df_rors_all["Gen_ID"].isin(new_ids)].copy()
-    if USE_DETAILED_HYDROCASCADE and not df_rors_preserved.empty:
+    if cascade_mode and not df_rors_preserved.empty:
         print(f"  [Cascade mode] Excluding {len(df_rors_preserved)} preserved cascade plants from RoR-only file.")
         df_rors_preserved = pd.DataFrame()
     df_rors_reordered = pd.concat([df_rors_new, df_rors_preserved], ignore_index=True)

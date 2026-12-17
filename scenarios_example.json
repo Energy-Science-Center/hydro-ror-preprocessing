@@ -1,11 +1,12 @@
 {
-    "_comment": "Copy to scenarios.json (not committed) and fill in. year_remapping maps a climate year in the NetCDF to a Nexus-e target year; db_unit_suffix (optional) renames RoR units to CH_Hydro_RoR_<plant>_<suffix>.",
+    "_comment": "Copy to scenarios.json (not committed) and fill in. year_remapping maps a climate year in the NetCDF to a Nexus-e target year; cascade_mode (default true) chooses detailed hydro cascade (true) or aggregated hydro (false); db_unit_suffix (optional) renames RoR units to CH_Hydro_RoR_<plant>_<suffix>.",
     "my_scenario": {
         "nc_file": "ds_hydropower_ror_<climate-model-chain>_<rcp>.nc",
         "year_remapping": {
             "<climate year for 2030>": 2030,
             "<climate year for 2040>": 2040,
             "<climate year for 2050>": 2050
-        }
+        },
+        "cascade_mode": true
     }
 }

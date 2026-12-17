@@ -139,7 +139,7 @@ python match_wasta_nexuse.py
 The script will:
 1. Scan for available Nexus-e database files (`.xlsx`) and prompt you to select one
 2. Scan for available NetCDF generation files (`.nc`) and prompt you to select one
-3. Ask whether to run in **detailed hydro cascade mode** or **non-cascade mode** (see [Cascade Mode](#cascade-mode-and-plant-exclusion) below)
+3. Ask whether to run in **detailed hydro cascade mode** or **non-cascade (aggregated) mode** (see [Detailed Cascade vs Aggregated Hydro](#detailed-cascade-vs-aggregated-hydro) below)
 4. Automatically generate output filenames based on your selection
 5. Process the data through all steps
 
@@ -199,7 +199,7 @@ skipped = match.create_and_save_filled_profiles(
 
 ### Batch Runs
 
-`scripts/run_ror_scenarios.py` runs the pipeline non-interactively for one or more scenarios defined in `scenarios.json` in the repo root. Copy `scenarios_example.json` to `scenarios.json` (git-ignored) and set the NetCDF file and year remapping per scenario:
+`scripts/run_ror_scenarios.py` runs the pipeline non-interactively for one or more scenarios defined in `scenarios.json` in the repo root. Copy `scenarios_example.json` to `scenarios.json` (git-ignored) and set the NetCDF file, year remapping and hydro mode (`"cascade_mode"`, default `true`; see [Detailed Cascade vs Aggregated Hydro](#detailed-cascade-vs-aggregated-hydro)) per scenario:
 
 ```bash
 cd scripts
@@ -222,6 +222,27 @@ cd scripts
 python scale_ror_profiles_to_bfe.py <in_dir> <out_dir> 2025 <bfe_ogd35.csv> [<other_ror_units_monthly.csv>]
 ```
 
+### Detailed Cascade vs Aggregated Hydro
+
+Nexus-e can represent Swiss hydropower in two ways. The `gens` sheet marks each unit with `HydroDetailCH` (used in the detailed representation) and `HydroAggCH` (used in the aggregated one):
+
+- **Detailed cascade:** reservoirs and the plants between them are modelled as cascades. Units are linked to the reservoirs they draw from and release into (`idRes_up`, `idRes_low`), and the reservoirs get inflow time series from [hydro-storage-preprocessing](https://github.com/elen4e/hydro-storage-preprocessing). The run-of-river plants that sit inside these cascades are part of the cascade model.
+- **Aggregated:** hydropower without the cascade structure.
+
+For this repository the choice only changes how the 17 run-of-river plants inside the cascades are treated. All other RoR plants get standalone profiles in both modes:
+
+| Cascade RoR plants | Detailed cascade (default) | Aggregated |
+|---|---|---|
+| 12 with a Dam generator in Nexus-e | Excluded (their water is already counted by the Dam generator) | Excluded |
+| 5 without a Dam generator | Excluded (modelled by the cascade submodel) | Standalone RoR profiles |
+
+How to choose the mode:
+- `match_wasta_nexuse.py` asks interactively.
+- `run_ror_scenarios.py` reads `"cascade_mode"` per scenario in `scenarios.json`: `true` for detailed cascade (default), `false` for aggregated.
+- In programmatic use, pass the 5 plants as `cascade_ror_candidates` for aggregated mode, or omit them for detailed cascade mode.
+
+The plant lists are given in the next section. This choice is unrelated to [Plant Aggregation](#plant-aggregation) (small plants merged per bus), which happens in both modes.
+
 ### Cascade Mode and Plant Exclusion
 
 The script distinguishes two categories of cascade RoR plants:
@@ -240,7 +261,7 @@ cascade_with_dam = [
 | Mode | Behaviour |
 |------|-----------|
 | **Detailed hydro cascade mode** | Excluded entirely (handled by the cascade submodel) |
-| **Non-cascade mode** | Passed as `cascade_ror_candidates`; the script attempts to assign standalone RoR profiles. Plants for which no NetCDF data is found are dropped cleanly rather than written with zero profiles. |
+| **Non-cascade (aggregated) mode** | Passed as `cascade_ror_candidates`; the script attempts to assign standalone RoR profiles. Plants for which no NetCDF data is found are dropped cleanly rather than written with zero profiles. |
 
 ```python
 cascade_no_dam = [300900, 601000, 300500, 300700, 600800]
@@ -357,7 +378,7 @@ Located in `data/nexuse/database/comparison_results/`:
 
 ### Plant Aggregation
 
-Plants below `MIN_CAPACITY` (default: 5 MW) are aggregated at the bus level:
+Plants below `MIN_CAPACITY` (default: 5 MW) are aggregated at the bus level (in both hydro modes; this is unrelated to the aggregated hydro representation):
 - Capacities are summed
 - Generation profiles are combined
 - Names follow pattern: `Agg_{BusID}_{Year}`
